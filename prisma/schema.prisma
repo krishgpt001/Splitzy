@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Group {
+  id        String    @id @default(cuid())
+  name      String
+  code      String    @unique
+  createdAt DateTime  @default(now())
+  members   Member[]
+  expenses  Expense[]
+}
+
+model Member {
+  id        String         @id @default(cuid())
+  name      String
+  groupId   String
+  group     Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+
+  expensesPaid Expense[]      @relation("PaidBy")
+  splits       ExpenseSplit[]
+
+  @@unique([groupId, name])
+}
+
+model Expense {
+  id          String         @id @default(cuid())
+  groupId     String
+  group       Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  description String
+  amount      Float
+  paidById    String
+  paidBy      Member         @relation("PaidBy", fields: [paidById], references: [id], onDelete: Cascade)
+  date        DateTime       @default(now())
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  splits      ExpenseSplit[]
+}
+
+model ExpenseSplit {
+  id          String  @id @default(cuid())
+  expenseId   String
+  expense     Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  memberId    String
+  member      Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  shareAmount Float
+
+  @@unique([expenseId, memberId])
+}

@@ -1,0 +1,44 @@
+export class ApiError extends Error {}
+
+async function handle(res: Response) {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError(data?.error || "Something went wrong.");
+  }
+  return data;
+}
+
+export const api = {
+  createGroup: (name: string, members: string[]) =>
+    fetch("/api/groups", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, members }),
+    }).then(handle),
+
+  getGroup: (code: string) => fetch(`/api/groups/${code}`).then(handle),
+
+  addMember: (code: string, name: string) =>
+    fetch(`/api/groups/${code}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    }).then(handle),
+
+  createExpense: (code: string, payload: unknown) =>
+    fetch(`/api/groups/${code}/expenses`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).then(handle),
+
+  updateExpense: (code: string, id: string, payload: unknown) =>
+    fetch(`/api/groups/${code}/expenses/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).then(handle),
+
+  deleteExpense: (code: string, id: string) =>
+    fetch(`/api/groups/${code}/expenses/${id}`, { method: "DELETE" }).then(handle),
+};
