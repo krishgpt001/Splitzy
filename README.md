@@ -11,6 +11,7 @@ join code, and only people with that code can see or touch your group's data.
 - **Dashboard** → your net balance (positive = you're owed money, negative = you owe money) and everyone else's balance at a glance.
 - **Expense manager** → full history, edit or delete any expense.
 - **Export sheets** → download a clean `.xlsx` for any one person — just their expenses, their share, and their running balance. Nothing else.
+- **Push notifications** → everyone else in the group gets a phone/browser notification the moment someone adds an expense — even if the site is closed.
 
 ## Tech stack
 
@@ -36,11 +37,31 @@ npm run dev
 
 Open http://localhost:3000.
 
+## 2b. Turn on push notifications (optional)
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+This prints a Public Key and a Private Key. Put them in `.env`:
+
+```
+NEXT_PUBLIC_VAPID_PUBLIC_KEY="the public key"
+VAPID_PRIVATE_KEY="the private key"
+VAPID_SUBJECT="mailto:you@example.com"
+```
+
+Each person taps **"Turn on notifications"** in the app header (once, per device) to opt in. After that, whenever anyone adds an expense, everyone else gets a push notification — even with the site closed — showing what was added and by whom, unless they were the one who added it.
+
+Two real-world things to know:
+- **iOS (iPhone) only supports this if the site is added to the Home Screen first** (Share → Add to Home Screen), then opened from that icon. This is an Apple/Safari limitation, not something this app can work around. Android and desktop browsers support it directly, no install needed.
+- If notifications aren't set up (no VAPID keys in `.env`), the app just quietly skips sending them — nothing breaks.
+
 ## 3. Deploy to Vercel
 
 1. Push this project to a **private** GitHub repo (it's your friend group's real expense data — keep it private).
 2. Go to [vercel.com](https://vercel.com) → New Project → import that repo.
-3. In the project's Environment Variables, add `DATABASE_URL` with the same connection string.
+3. In the project's Environment Variables, add `DATABASE_URL` with the same connection string (and the three `VAPID_*` variables from step 2b, if you set up notifications).
 4. Deploy. Vercel runs `npm install` (which runs `prisma generate`) and `npm run build` automatically.
 5. After the first deploy, run `npx prisma db push` once from your local machine (pointed at the same `DATABASE_URL`) to create the tables in the production database — or run it before deploying, since it's the same database either way.
 

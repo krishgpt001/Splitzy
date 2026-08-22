@@ -24,7 +24,6 @@ export default function GroupPage() {
       setSession(existing);
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSession(null);
     api
       .getGroup(code)

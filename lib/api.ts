@@ -32,6 +32,13 @@ export const api = {
       body: JSON.stringify(payload),
     }).then(handle),
 
+  subscribePush: (code: string, memberId: string, subscription: PushSubscriptionJSON) =>
+    fetch(`/api/groups/${code}/subscribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ memberId, subscription }),
+    }).then(handle),
+
   updateExpense: (code: string, id: string, payload: unknown) =>
     fetch(`/api/groups/${code}/expenses/${id}`, {
       method: "PUT",

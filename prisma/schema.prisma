@@ -23,8 +23,9 @@ model Member {
   group     Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
   createdAt DateTime       @default(now())
 
-  expensesPaid Expense[]      @relation("PaidBy")
-  splits       ExpenseSplit[]
+  expensesPaid       Expense[]           @relation("PaidBy")
+  splits             ExpenseSplit[]
+  pushSubscriptions  PushSubscription[]
 
   @@unique([groupId, name])
 }
@@ -52,4 +53,14 @@ model ExpenseSplit {
   shareAmount Float
 
   @@unique([expenseId, memberId])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
 }

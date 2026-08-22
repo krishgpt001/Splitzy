@@ -8,6 +8,7 @@ import BalanceOverview from "@/components/BalanceOverview";
 import ExpenseForm, { ExpenseFormValues } from "@/components/ExpenseForm";
 import ExpenseManager from "@/components/ExpenseManager";
 import ExportPanel from "@/components/ExportPanel";
+import NotificationBell from "@/components/NotificationBell";
 
 type Tab = "dashboard" | "add" | "manager" | "export";
 
@@ -42,7 +43,7 @@ export default function GroupApp({ session }: { session: Session }) {
   }, []);
 
   async function handleAddExpense(values: ExpenseFormValues) {
-    await api.createExpense(session.groupCode, values);
+    await api.createExpense(session.groupCode, { ...values, actorId: session.memberId });
     setTab("dashboard");
     await refresh();
   }
@@ -66,12 +67,15 @@ export default function GroupApp({ session }: { session: Session }) {
   return (
     <main className="min-h-screen bg-slate-50 pb-16">
       <header className="bg-white border-b border-slate-200">
-        <div className="max-w-2xl mx-auto px-4 py-4">
-          <h1 className="font-bold text-slate-900">{group.name}</h1>
-          <p className="text-xs text-slate-400">
-            Code: <span className="font-mono">{group.code}</span> · You&apos;re{" "}
-            <span className="font-medium text-slate-600">{session.memberName}</span>
-          </p>
+        <div className="max-w-2xl mx-auto px-4 py-4 flex items-start justify-between gap-4">
+          <div>
+            <h1 className="font-bold text-slate-900">{group.name}</h1>
+            <p className="text-xs text-slate-400">
+              Code: <span className="font-mono">{group.code}</span> · You&apos;re{" "}
+              <span className="font-medium text-slate-600">{session.memberName}</span>
+            </p>
+          </div>
+          <NotificationBell groupCode={group.code} memberId={session.memberId} />
         </div>
         <nav className="max-w-2xl mx-auto px-4 flex gap-1 overflow-x-auto">
           {TABS.map((t) => (

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getGroupOrNull, validateExpensePayload } from "@/lib/expense-helpers";
+import { notifyGroup } from "@/lib/push-server";
 
 export async function GET(
   _req: NextRequest,
@@ -59,6 +60,15 @@ export async function POST(
     },
     include: { paidBy: true, splits: { include: { member: true } } },
   });
+
+  // Fire-and-forget: don't block the response on push delivery.
+  notifyGroup({
+    groupId: group.id,
+    excludeMemberId: typeof body?.actorId === "string" ? body.actorId : undefined,
+    title: group.name,
+    body: `${expense.paidBy.name} added "${expense.description}" — ₹${expense.amount.toFixed(2)}`,
+    url: `/group/${group.code}`,
+  }).catch(() => {});
 
   return NextResponse.json({
     id: expense.id,

@@ -11,8 +11,16 @@ export async function getGroupOrNull(code: string) {
   });
 }
 
+type RawBody = {
+  description?: string;
+  amount?: number | string;
+  paidById?: string;
+  splits?: { memberId?: string; shareAmount?: number | string }[];
+  date?: string;
+};
+
 export function validateExpensePayload(
-  body: any,
+  body: unknown,
   memberIds: Set<string>
 ):
   | { error: string }
@@ -23,11 +31,12 @@ export function validateExpensePayload(
       date: Date;
       splits: SplitInput[];
     } {
-  const description: string = body?.description?.trim();
-  const amount = Number(body?.amount);
-  const paidById: string = body?.paidById;
-  const splitsRaw: SplitInput[] = body?.splits ?? [];
-  const dateInput = body?.date ? new Date(body.date) : new Date();
+  const b = (body ?? {}) as RawBody;
+  const description = (b.description ?? "").trim();
+  const amount = Number(b.amount);
+  const paidById = b.paidById ?? "";
+  const splitsRaw = b.splits ?? [];
+  const dateInput = b.date ? new Date(b.date) : new Date();
 
   if (!description) return { error: "Description is required." };
   if (!Number.isFinite(amount) || amount <= 0)
