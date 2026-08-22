@@ -1,11 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import CreateGroupForm from "@/components/CreateGroupForm";
 import JoinGroupForm from "@/components/JoinGroupForm";
+import { getSession } from "@/lib/session";
 
 export default function Home() {
+  const router = useRouter();
   const [tab, setTab] = useState<"create" | "join">("join");
+  const [checkingSession, setCheckingSession] = useState(true);
+
+  useEffect(() => {
+    const existing = getSession();
+    if (existing) {
+      router.replace(`/group/${existing.groupCode}`);
+      return;
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCheckingSession(false);
+  }, [router]);
+
+  if (checkingSession) {
+    return (
+      <main className="min-h-screen flex items-center justify-center text-slate-400 text-sm">
+        Loading…
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">

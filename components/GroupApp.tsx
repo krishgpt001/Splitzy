@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { GroupDTO } from "@/lib/types";
 import { api } from "@/lib/api";
-import { clearSession, Session } from "@/lib/session";
+import { Session } from "@/lib/session";
 import BalanceOverview from "@/components/BalanceOverview";
 import ExpenseForm, { ExpenseFormValues } from "@/components/ExpenseForm";
 import ExpenseManager from "@/components/ExpenseManager";
@@ -47,11 +47,6 @@ export default function GroupApp({ session }: { session: Session }) {
     await refresh();
   }
 
-  function switchUser() {
-    clearSession();
-    window.location.href = `/group/${session.groupCode}`;
-  }
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-400 text-sm">
@@ -71,20 +66,12 @@ export default function GroupApp({ session }: { session: Session }) {
   return (
     <main className="min-h-screen bg-slate-50 pb-16">
       <header className="bg-white border-b border-slate-200">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div>
-            <h1 className="font-bold text-slate-900">{group.name}</h1>
-            <p className="text-xs text-slate-400">
-              Code: <span className="font-mono">{group.code}</span> · You&apos;re{" "}
-              <span className="font-medium text-slate-600">{session.memberName}</span>
-            </p>
-          </div>
-          <button
-            onClick={switchUser}
-            className="text-xs font-medium text-slate-500 hover:text-slate-700"
-          >
-            Switch person
-          </button>
+        <div className="max-w-2xl mx-auto px-4 py-4">
+          <h1 className="font-bold text-slate-900">{group.name}</h1>
+          <p className="text-xs text-slate-400">
+            Code: <span className="font-mono">{group.code}</span> · You&apos;re{" "}
+            <span className="font-medium text-slate-600">{session.memberName}</span>
+          </p>
         </div>
         <nav className="max-w-2xl mx-auto px-4 flex gap-1 overflow-x-auto">
           {TABS.map((t) => (

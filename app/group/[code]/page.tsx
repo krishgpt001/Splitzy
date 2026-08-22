@@ -20,9 +20,11 @@ export default function GroupPage() {
   useEffect(() => {
     const existing = getSession();
     if (existing && existing.groupCode === code) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSession(existing);
       return;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSession(null);
     api
       .getGroup(code)
