@@ -9,13 +9,16 @@ import ExpenseForm, { ExpenseFormValues } from "@/components/ExpenseForm";
 import ExpenseManager from "@/components/ExpenseManager";
 import ExportPanel from "@/components/ExportPanel";
 import NotificationBell from "@/components/NotificationBell";
+import DutyManager from "@/components/DutyManager";
+import { getLastSeenExpensesAt } from "@/lib/session";
 
-type Tab = "dashboard" | "add" | "manager" | "export";
+type Tab = "dashboard" | "add" | "manager" | "duties" | "export";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
   { id: "add", label: "Add expense" },
   { id: "manager", label: "Expense manager" },
+  { id: "duties", label: "Duties" },
   { id: "export", label: "Export sheets" },
 ];
 
@@ -47,6 +50,14 @@ export default function GroupApp({ session }: { session: Session }) {
     setTab("dashboard");
     await refresh();
   }
+
+  const unreadCount = group
+    ? (() => {
+        const seen = getLastSeenExpensesAt(session.groupCode, session.memberId);
+        if (!seen) return 0;
+        return group.expenses.filter((e) => new Date(e.createdAt) > new Date(seen)).length;
+      })()
+    : 0;
 
   if (loading) {
     return (
@@ -82,13 +93,18 @@ export default function GroupApp({ session }: { session: Session }) {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 transition ${
+              className={`relative whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 transition ${
                 tab === t.id
                   ? "border-indigo-600 text-indigo-600"
                   : "border-transparent text-slate-500 hover:text-slate-700"
               }`}
             >
               {t.label}
+              {t.id === "manager" && unreadCount > 0 && (
+                <span className="ml-1.5 inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] rounded-full bg-indigo-600 text-white text-[10px] font-bold px-1">
+                  {unreadCount}
+                </span>
+              )}
             </button>
           ))}
         </nav>
@@ -111,6 +127,9 @@ export default function GroupApp({ session }: { session: Session }) {
         )}
         {tab === "manager" && (
           <ExpenseManager group={group} currentMemberId={session.memberId} onChanged={refresh} />
+        )}
+        {tab === "duties" && (
+          <DutyManager groupCode={session.groupCode} currentMemberId={session.memberId} />
         )}
         {tab === "export" && <ExportPanel group={group} />}
       </div>

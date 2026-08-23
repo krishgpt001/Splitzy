@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { normalizeCode } from "@/lib/code";
 import { GroupDTO } from "@/lib/types";
+import { checkOverdueDuties } from "@/lib/duty-penalty-check";
 
 async function loadGroup(code: string) {
   return prisma.group.findUnique({
@@ -9,11 +10,15 @@ async function loadGroup(code: string) {
     include: {
       members: { orderBy: { createdAt: "asc" } },
       expenses: {
-        orderBy: { date: "desc" },
+        orderBy: { createdAt: "desc" },
         include: {
           paidBy: true,
           splits: { include: { member: true } },
         },
+      },
+      penalties: {
+        orderBy: { createdAt: "desc" },
+        include: { defaulter: true },
       },
     },
   });
@@ -24,6 +29,16 @@ export async function GET(
   { params }: { params: Promise<{ code: string }> }
 ) {
   const { code } = await params;
+  const initial = await prisma.group.findUnique({ where: { code: normalizeCode(code) } });
+  if (!initial) {
+    return NextResponse.json({ error: "Group not found." }, { status: 404 });
+  }
+
+  // Every time the group is loaded, sweep for duty periods that ended
+  // without being checked off and fine them — this is what makes penalties
+  // "automatic" without needing a background cron job.
+  await checkOverdueDuties(initial.id).catch(() => {});
+
   const group = await loadGroup(code);
   if (!group) {
     return NextResponse.json({ error: "Group not found." }, { status: 404 });
@@ -48,6 +63,14 @@ export async function GET(
         memberName: s.member.name,
         shareAmount: s.shareAmount,
       })),
+    })),
+    penalties: group.penalties.map((p) => ({
+      id: p.id,
+      defaulterId: p.defaulterId,
+      defaulterName: p.defaulter.name,
+      amount: p.amount,
+      reason: p.reason,
+      createdAt: p.createdAt.toISOString(),
     })),
   };
 

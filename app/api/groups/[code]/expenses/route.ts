@@ -13,7 +13,7 @@ export async function GET(
 
   const expenses = await prisma.expense.findMany({
     where: { groupId: group.id },
-    orderBy: { date: "desc" },
+    orderBy: { createdAt: "desc" },
     include: { paidBy: true, splits: { include: { member: true } } },
   });
 

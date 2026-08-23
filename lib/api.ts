@@ -48,4 +48,30 @@ export const api = {
 
   deleteExpense: (code: string, id: string) =>
     fetch(`/api/groups/${code}/expenses/${id}`, { method: "DELETE" }).then(handle),
+
+  getDuties: (code: string) => fetch(`/api/groups/${code}/duties`).then(handle),
+
+  createDuty: (
+    code: string,
+    payload: { name: string; frequency: "DAILY" | "WEEKLY"; peopleCount: number; penaltyAmount: number }
+  ) =>
+    fetch(`/api/groups/${code}/duties`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).then(handle),
+
+  assignDuty: (code: string, dutyId: string, mode: "self" | "random", memberId: string) =>
+    fetch(`/api/groups/${code}/duties/${dutyId}/assign`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode, memberId }),
+    }).then(handle),
+
+  toggleDutyAssignment: (code: string, dutyId: string, assignmentId: string, done: boolean) =>
+    fetch(`/api/groups/${code}/duties/${dutyId}/assignments/${assignmentId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ done }),
+    }).then(handle),
 };

@@ -12,6 +12,7 @@ join code, and only people with that code can see or touch your group's data.
 - **Expense manager** → full history, edit or delete any expense.
 - **Export sheets** → download a clean `.xlsx` for any one person — just their expenses, their share, and their running balance. Nothing else.
 - **Push notifications** → everyone else in the group gets a phone/browser notification the moment someone adds an expense — even if the site is closed.
+- **Duty roster** → set up recurring chores (daily or weekly), assign yourself or let it randomly rotate (never the same person twice in a row when there's someone else available), check off when done, and automatically apply a penalty — split as credit to everyone else — if a duty's deadline passes unchecked.
 
 ## Tech stack
 
@@ -91,4 +92,11 @@ prisma/schema.prisma           — the 4 database tables
 
 ## Notes on the balance math
 
-For each person: `balance = (total they paid for) - (total of their own share across every expense they're part of)`. Positive means the group owes them; negative means they owe the group. This is the same number shown on the dashboard and used as the running total in each person's Excel export.
+For each person: `balance = (total they paid for) - (total of their own share across every expense they're part of) + (net effect of duty penalties)`. Positive means the group owes them; negative means they owe the group. This is the same number shown on the dashboard and used as the running total in each person's Excel export.
+
+## Notes on the duty roster
+
+- A duty's "period" is either a calendar day or a Monday–Sunday week, based on server time (not each person's local timezone — fine for a flat in one city, worth knowing if you're ever spread across time zones).
+- Penalties are checked and applied automatically every time anyone opens the group — there's no background job running on a timer. If nobody opens the app for a few days, overdue penalties from that gap all get applied the next time someone does.
+- "Randomly assign" avoids picking whoever did that duty last period, as long as there's at least one other person available to take it.
+- Anyone in the group can check off anyone else's duty as done, mark a penalty, etc. — same trust model as the rest of the app (see "Security model" above).

@@ -14,6 +14,8 @@ model Group {
   createdAt DateTime  @default(now())
   members   Member[]
   expenses  Expense[]
+  duties    Duty[]
+  penalties Penalty[]
 }
 
 model Member {
@@ -26,6 +28,8 @@ model Member {
   expensesPaid       Expense[]           @relation("PaidBy")
   splits             ExpenseSplit[]
   pushSubscriptions  PushSubscription[]
+  dutyAssignments    DutyAssignment[]
+  penalties          Penalty[]           @relation("Defaulter")
 
   @@unique([groupId, name])
 }
@@ -63,4 +67,51 @@ model PushSubscription {
   p256dh    String
   auth      String
   createdAt DateTime @default(now())
+}
+
+// A recurring chore. frequency is "DAILY" or "WEEKLY". peopleCount is how many
+// members must be assigned each period (e.g. 2 people per week for cleaning).
+model Duty {
+  id            String   @id @default(cuid())
+  groupId       String
+  group         Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  name          String
+  frequency     String
+  peopleCount   Int      @default(1)
+  penaltyAmount Float
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  assignments DutyAssignment[]
+}
+
+// One row per (duty, period, member) — each assigned person checks off their
+// own row. If periodEnd passes while done=false, a Penalty is created and
+// penalized is flipped so it's never charged twice.
+model DutyAssignment {
+  id          String   @id @default(cuid())
+  dutyId      String
+  duty        Duty     @relation(fields: [dutyId], references: [id], onDelete: Cascade)
+  memberId    String
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  periodStart DateTime
+  periodEnd   DateTime
+  done        Boolean  @default(false)
+  penalized   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@unique([dutyId, memberId, periodStart])
+}
+
+// A missed-duty fine. The defaulter's balance drops by `amount`; that amount
+// is split evenly as credit across every other member of the group.
+model Penalty {
+  id          String   @id @default(cuid())
+  groupId     String
+  group       Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  defaulterId String
+  defaulter   Member   @relation("Defaulter", fields: [defaulterId], references: [id], onDelete: Cascade)
+  amount      Float
+  reason      String
+  createdAt   DateTime @default(now())
 }

@@ -25,3 +25,18 @@ export function setSession(session: Session) {
 export function clearSession() {
   window.localStorage.removeItem(KEY);
 }
+
+// Tracks when this member last opened the Expense Manager tab, so newly
+// added expenses can show a "NEW" badge until they've been seen once.
+function lastSeenKey(groupCode: string, memberId: string) {
+  return `flatsplit_lastseen_${groupCode}_${memberId}`;
+}
+
+export function getLastSeenExpensesAt(groupCode: string, memberId: string): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(lastSeenKey(groupCode, memberId));
+}
+
+export function setLastSeenExpensesAt(groupCode: string, memberId: string, iso: string) {
+  window.localStorage.setItem(lastSeenKey(groupCode, memberId), iso);
+}

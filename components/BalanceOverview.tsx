@@ -47,6 +47,11 @@ export default function BalanceOverview({
             <span>You paid: <span className="font-medium text-slate-900">₹{me.paidTotal.toFixed(2)}</span></span>
             <span>Your share: <span className="font-medium text-slate-900">₹{me.owedTotal.toFixed(2)}</span></span>
           </div>
+          {me.penaltyNet !== 0 && (
+            <p className={`text-xs mt-2 ${me.penaltyNet < 0 ? "text-rose-600" : "text-emerald-600"}`}>
+              Includes {money(me.penaltyNet)} from duty penalties
+            </p>
+          )}
         </div>
       )}
 

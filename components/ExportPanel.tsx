@@ -4,32 +4,56 @@ import * as XLSX from "xlsx";
 import { GroupDTO, computeBalances, round2 } from "@/lib/types";
 
 function buildRowsForMember(group: GroupDTO, memberId: string) {
-  const rows: Record<string, string | number>[] = [];
+  const rows: { date: string; sortKey: number; row: Record<string, string | number> }[] = [];
   let runningNet = 0;
 
-  const relevant = group.expenses
-    .filter(
-      (e) => e.paidById === memberId || e.splits.some((s) => s.memberId === memberId)
-    )
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  const relevantExpenses = group.expenses.filter(
+    (e) => e.paidById === memberId || e.splits.some((s) => s.memberId === memberId)
+  );
 
-  for (const exp of relevant) {
+  for (const exp of relevantExpenses) {
     const yourShare = exp.splits.find((s) => s.memberId === memberId)?.shareAmount ?? 0;
     const youPaid = exp.paidById === memberId;
     const net = round2((youPaid ? exp.amount : 0) - yourShare);
-    runningNet = round2(runningNet + net);
 
     rows.push({
-      Date: new Date(exp.date).toLocaleDateString("en-IN"),
-      Description: exp.description,
-      "Paid By": youPaid ? "You" : exp.paidByName,
-      "Total Amount (₹)": exp.amount,
-      "Your Share (₹)": yourShare,
-      "Net (₹)": net,
+      date: exp.date,
+      sortKey: new Date(exp.date).getTime(),
+      row: {
+        Date: new Date(exp.date).toLocaleDateString("en-IN"),
+        Description: exp.description,
+        "Paid By": youPaid ? "You" : exp.paidByName,
+        "Total Amount (₹)": exp.amount,
+        "Your Share (₹)": yourShare,
+        "Net (₹)": net,
+      },
     });
   }
 
-  return { rows, finalBalance: runningNet };
+  const otherMemberCount = Math.max(group.members.length - 1, 1);
+  for (const penalty of group.penalties) {
+    const isDefaulter = penalty.defaulterId === memberId;
+    const net = isDefaulter ? round2(-penalty.amount) : round2(penalty.amount / otherMemberCount);
+    rows.push({
+      date: penalty.createdAt,
+      sortKey: new Date(penalty.createdAt).getTime(),
+      row: {
+        Date: new Date(penalty.createdAt).toLocaleDateString("en-IN"),
+        Description: isDefaulter ? penalty.reason : `${penalty.reason} (${penalty.defaulterName})`,
+        "Paid By": isDefaulter ? "Penalty" : "Penalty credit",
+        "Total Amount (₹)": penalty.amount,
+        "Your Share (₹)": isDefaulter ? penalty.amount : 0,
+        "Net (₹)": net,
+      },
+    });
+  }
+
+  rows.sort((a, b) => a.sortKey - b.sortKey);
+  for (const r of rows) {
+    runningNet = round2(runningNet + Number(r.row["Net (₹)"]));
+  }
+
+  return { rows: rows.map((r) => r.row), finalBalance: runningNet };
 }
 
 export default function ExportPanel({ group }: { group: GroupDTO }) {

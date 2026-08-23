@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { setSession } from "@/lib/session";
+import { setSession, setLastSeenExpensesAt } from "@/lib/session";
 import { MemberDTO } from "@/lib/types";
 
 export default function IdentityPicker({
@@ -23,6 +23,8 @@ export default function IdentityPicker({
 
   function choose(member: MemberDTO) {
     setSession({ groupCode: code, memberId: member.id, memberName: member.name, groupName });
+    // Don't flag every pre-existing expense as "NEW" the first time someone joins.
+    setLastSeenExpensesAt(code, member.id, new Date().toISOString());
     onDone();
   }
 

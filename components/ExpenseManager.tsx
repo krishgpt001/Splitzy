@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { GroupDTO, ExpenseDTO } from "@/lib/types";
 import Modal from "@/components/Modal";
 import ExpenseForm, { ExpenseFormValues } from "@/components/ExpenseForm";
 import { api, ApiError } from "@/lib/api";
+import { getLastSeenExpensesAt, setLastSeenExpensesAt } from "@/lib/session";
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-IN", {
@@ -26,6 +27,14 @@ export default function ExpenseManager({
   const [editing, setEditing] = useState<ExpenseDTO | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Captured once, at mount, before we mark everything as seen — so badges
+  // are visible during this visit and gone by the next one.
+  const [seenThreshold] = useState(() => getLastSeenExpensesAt(group.code, currentMemberId));
+
+  useEffect(() => {
+    setLastSeenExpensesAt(group.code, currentMemberId, new Date().toISOString());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleUpdate(values: ExpenseFormValues) {
     if (!editing) return;
@@ -56,14 +65,23 @@ export default function ExpenseManager({
   return (
     <div className="space-y-3">
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {group.expenses.map((exp) => (
+      {group.expenses.map((exp) => {
+        const isNew = seenThreshold ? new Date(exp.createdAt) > new Date(seenThreshold) : false;
+        return (
         <div
           key={exp.id}
           className="rounded-xl border border-slate-200 bg-white p-4"
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="font-medium text-slate-900">{exp.description}</p>
+              <p className="font-medium text-slate-900 flex items-center gap-2">
+                {exp.description}
+                {isNew && (
+                  <span className="text-[10px] font-bold uppercase tracking-wide bg-indigo-600 text-white px-1.5 py-0.5 rounded">
+                    New
+                  </span>
+                )}
+              </p>
               <p className="text-xs text-slate-400 mt-0.5">
                 {formatDate(exp.date)} · paid by{" "}
                 <span className="font-medium text-slate-600">
@@ -120,7 +138,8 @@ export default function ExpenseManager({
             )}
           </div>
         </div>
-      ))}
+        );
+      })}
 
       {editing && (
         <Modal title="Edit expense" onClose={() => setEditing(null)}>
