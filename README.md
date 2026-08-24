@@ -1,4 +1,4 @@
-# FlatSplit
+# Splitzy
 
 A private expense-splitter for your flat. Create a group once, get a permanent
 join code, and only people with that code can see or touch your group's data.
@@ -80,6 +80,12 @@ What protects you:
 - Nobody outside your flat will ever see or type your code.
 
 What it does **not** protect against: a flatmate deliberately editing someone else's entry, or the code leaking to someone outside the flat. If that's a real concern, the natural upgrade path is adding a PIN per member — say if you want that added later.
+
+## Changing the app name or icon
+
+`public/manifest.json` (name, colors) and `app/layout.tsx` (browser tab title, iOS home-screen label) control what everyone sees — they're part of the deployed site, so one change + redeploy updates it for the whole flat, nobody needs to do anything on their end except add the shortcut (or remove and re-add it if they already had it before your update, since phones cache the icon at the moment it's added).
+
+The icon files are `public/icon-192.png`, `public/icon-512.png` (used by Android/manifest), and `public/icon-180.png` (used by iOS specifically). Replace them with your own square PNGs at the same filenames and sizes to change the icon.
 
 ## Project structure
 

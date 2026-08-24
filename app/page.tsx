@@ -33,7 +33,7 @@ export default function Home() {
     <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-slate-900">FlatSplit</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Splitzy</h1>
           <p className="text-sm text-slate-500 mt-1">
             Split expenses with your flatmates &mdash; no confusion, no glitches.
           </p>

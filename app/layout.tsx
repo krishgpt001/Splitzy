@@ -3,14 +3,19 @@ import "./globals.css";
 import RegisterServiceWorker from "@/components/RegisterServiceWorker";
 
 export const metadata: Metadata = {
-  title: "FlatSplit — split expenses with your flatmates",
+  title: "Splitzy — split expenses with your flatmates",
   description: "Track shared expenses, balances, and get per-person Excel sheets.",
   manifest: "/manifest.json",
-  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+  icons: { icon: "/icon-192.png", apple: "/icon-180.png" },
+  appleWebApp: {
+    capable: true,
+    title: "Splitzy",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport = {
-  themeColor: "#4f46e5",
+  themeColor: "#046be1",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

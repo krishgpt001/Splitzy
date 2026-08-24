@@ -63,12 +63,12 @@ export default function InstallPrompt() {
         <div className="flex-1">
           {showIosHint ? (
             <p className="text-sm text-slate-700">
-              Add FlatSplit to your Home Screen for instant loading and notifications: tap the Share
+              Add Splitzy to your Home Screen for instant loading and notifications: tap the Share
               button, then &ldquo;Add to Home Screen&rdquo;.
             </p>
           ) : (
             <p className="text-sm text-slate-700">
-              Install FlatSplit for instant loading, even on slow wifi.
+              Install Splitzy for instant loading, even on slow wifi.
             </p>
           )}
           <div className="mt-2 flex gap-3">

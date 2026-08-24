@@ -64,7 +64,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let data = { title: "FlatSplit", body: "A new expense was added.", url: "/" };
+  let data = { title: "Splitzy", body: "A new expense was added.", url: "/" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {
