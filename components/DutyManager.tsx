@@ -52,7 +52,7 @@ export default function DutyManager({
   async function handleToggle(dutyId: string, assignmentId: string, done: boolean) {
     setError(null);
     try {
-      await api.toggleDutyAssignment(groupCode, dutyId, assignmentId, done);
+      await api.toggleDutyAssignment(groupCode, dutyId, assignmentId, done, currentMemberId);
       await refresh();
     } catch {
       setError("Couldn't update that.");
@@ -157,6 +157,7 @@ export default function DutyManager({
       {showAddForm ? (
         <AddDutyForm
           groupCode={groupCode}
+          actorId={currentMemberId}
           onCreated={async () => {
             setShowAddForm(false);
             await refresh();
@@ -177,10 +178,12 @@ export default function DutyManager({
 
 function AddDutyForm({
   groupCode,
+  actorId,
   onCreated,
   onCancel,
 }: {
   groupCode: string;
+  actorId: string;
   onCreated: () => Promise<void>;
   onCancel: () => void;
 }) {
@@ -197,7 +200,7 @@ function AddDutyForm({
     setSubmitting(true);
     setError(null);
     try {
-      await api.createDuty(groupCode, { name: name.trim(), frequency, peopleCount, penaltyAmount });
+      await api.createDuty(groupCode, { name: name.trim(), frequency, peopleCount, penaltyAmount, actorId });
       await onCreated();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't create duty.");

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getGroupOrNull, validateExpensePayload } from "@/lib/expense-helpers";
 import { notifyGroup } from "@/lib/push-server";
+import { logAudit } from "@/lib/audit";
 
 export async function GET(
   _req: NextRequest,
@@ -69,6 +70,14 @@ export async function POST(
     body: `${expense.paidBy.name} added "${expense.description}" — ₹${expense.amount.toFixed(2)}`,
     url: `/group/${group.code}`,
   }).catch(() => {});
+
+  const actorId = typeof body?.actorId === "string" ? body.actorId : null;
+  logAudit({
+    groupId: group.id,
+    actorId,
+    action: "CREATE_EXPENSE",
+    summary: `added "${expense.description}" — ₹${expense.amount.toFixed(2)} (paid by ${expense.paidBy.name})`,
+  });
 
   return NextResponse.json({
     id: expense.id,

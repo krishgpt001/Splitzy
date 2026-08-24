@@ -48,7 +48,7 @@ export async function GET(
     id: group.id,
     name: group.name,
     code: group.code,
-    members: group.members.map((m) => ({ id: m.id, name: m.name })),
+    members: group.members.map((m) => ({ id: m.id, name: m.name, upiId: m.upiId })),
     expenses: group.expenses.map((e) => ({
       id: e.id,
       description: e.description,
@@ -105,5 +105,5 @@ export async function POST(
     data: { name, groupId: group.id },
   });
 
-  return NextResponse.json({ id: member.id, name: member.name });
+  return NextResponse.json({ id: member.id, name: member.name, upiId: null });
 }

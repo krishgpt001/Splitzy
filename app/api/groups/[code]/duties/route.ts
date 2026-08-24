@@ -4,6 +4,7 @@ import { normalizeCode } from "@/lib/code";
 import { getCurrentPeriod, Frequency } from "@/lib/duty-helpers";
 import { checkOverdueDuties } from "@/lib/duty-penalty-check";
 import { DutyDTO } from "@/lib/types";
+import { logAudit } from "@/lib/audit";
 
 async function getGroupOrNull(code: string) {
   return prisma.group.findUnique({ where: { code: normalizeCode(code) } });
@@ -89,6 +90,17 @@ export async function POST(
 
   const duty = await prisma.duty.create({
     data: { groupId: group.id, name, frequency, peopleCount, penaltyAmount },
+  });
+
+  const actorId = typeof body?.actorId === "string" ? body.actorId : null;
+  const actorName = actorId
+    ? (await prisma.member.findFirst({ where: { id: actorId, groupId: group.id } }))?.name ?? "Someone"
+    : "Someone";
+  logAudit({
+    groupId: group.id,
+    actorId,
+    action: "CREATE_DUTY",
+    summary: `${actorName} created ${frequency === "DAILY" ? "daily" : "weekly"} duty "${name}" (₹${penaltyAmount} penalty)`,
   });
 
   return NextResponse.json({ id: duty.id });

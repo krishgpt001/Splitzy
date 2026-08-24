@@ -10,9 +10,12 @@ import ExpenseManager from "@/components/ExpenseManager";
 import ExportPanel from "@/components/ExportPanel";
 import NotificationBell from "@/components/NotificationBell";
 import DutyManager from "@/components/DutyManager";
+import SettleUp from "@/components/SettleUp";
+import AuditLogPanel from "@/components/AuditLogPanel";
+import InstallPrompt from "@/components/InstallPrompt";
 import { getLastSeenExpensesAt } from "@/lib/session";
 
-type Tab = "dashboard" | "add" | "manager" | "duties" | "export";
+type Tab = "dashboard" | "add" | "manager" | "duties" | "export" | "activity";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
@@ -20,6 +23,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "manager", label: "Expense manager" },
   { id: "duties", label: "Duties" },
   { id: "export", label: "Export sheets" },
+  { id: "activity", label: "Activity" },
 ];
 
 export default function GroupApp({ session }: { session: Session }) {
@@ -112,7 +116,10 @@ export default function GroupApp({ session }: { session: Session }) {
 
       <div className="max-w-2xl mx-auto px-4 py-6">
         {tab === "dashboard" && (
-          <BalanceOverview group={group} currentMemberId={session.memberId} />
+          <div className="space-y-8">
+            <BalanceOverview group={group} currentMemberId={session.memberId} />
+            <SettleUp group={group} currentMemberId={session.memberId} onUpiUpdated={refresh} />
+          </div>
         )}
         {tab === "add" && (
           <div className="bg-white rounded-2xl border border-slate-200 p-6">
@@ -132,7 +139,9 @@ export default function GroupApp({ session }: { session: Session }) {
           <DutyManager groupCode={session.groupCode} currentMemberId={session.memberId} />
         )}
         {tab === "export" && <ExportPanel group={group} />}
+        {tab === "activity" && <AuditLogPanel groupCode={session.groupCode} />}
       </div>
+      <InstallPrompt />
     </main>
   );
 }

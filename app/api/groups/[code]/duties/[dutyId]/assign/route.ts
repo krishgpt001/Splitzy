@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { normalizeCode } from "@/lib/code";
 import { getCurrentPeriod, getPreviousPeriodStart, pickRotatedAssignees, Frequency } from "@/lib/duty-helpers";
+import { logAudit } from "@/lib/audit";
 
 export async function POST(
   req: NextRequest,
@@ -44,6 +45,13 @@ export async function POST(
     await prisma.dutyAssignment.create({
       data: { dutyId: duty.id, memberId: actorId, periodStart, periodEnd },
     });
+    const actor = group.members.find((m) => m.id === actorId);
+    logAudit({
+      groupId: group.id,
+      actorId,
+      action: "SELF_ASSIGN_DUTY",
+      summary: `${actor?.name ?? "Someone"} assigned themselves to "${duty.name}"`,
+    });
     return NextResponse.json({ ok: true });
   }
 
@@ -71,6 +79,19 @@ export async function POST(
       data: chosen.map((memberId) => ({ dutyId: duty.id, memberId, periodStart, periodEnd })),
       skipDuplicates: true,
     });
+
+    const actor = group.members.find((m) => m.id === actorId);
+    const chosenNames = chosen
+      .map((id) => group.members.find((m) => m.id === id)?.name)
+      .filter(Boolean)
+      .join(", ");
+    logAudit({
+      groupId: group.id,
+      actorId,
+      action: "RANDOM_ASSIGN_DUTY",
+      summary: `${actor?.name ?? "Someone"} randomly assigned "${duty.name}" to ${chosenNames}`,
+    });
+
     return NextResponse.json({ ok: true });
   }
 

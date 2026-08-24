@@ -13,6 +13,9 @@ join code, and only people with that code can see or touch your group's data.
 - **Export sheets** → download a clean `.xlsx` for any one person — just their expenses, their share, and their running balance. Nothing else.
 - **Push notifications** → everyone else in the group gets a phone/browser notification the moment someone adds an expense — even if the site is closed.
 - **Duty roster** → set up recurring chores (daily or weekly), assign yourself or let it randomly rotate (never the same person twice in a row when there's someone else available), check off when done, and automatically apply a penalty — split as credit to everyone else — if a duty's deadline passes unchecked.
+- **UPI pay links & QR codes** → the dashboard shows the smallest possible set of payments to settle everyone up, with a one-tap "Pay via UPI" link (and a QR code) for whoever owes money.
+- **Activity log** → every add/edit/delete, duty assignment, and auto-applied penalty is logged with who did it and when — so "wait, who changed this to ₹500?" always has an answer.
+- **Works offline / installs like an app** → the app shell loads instantly even on bad wifi, and you can add it to your home screen.
 
 ## Tech stack
 
@@ -100,3 +103,14 @@ For each person: `balance = (total they paid for) - (total of their own share ac
 - Penalties are checked and applied automatically every time anyone opens the group — there's no background job running on a timer. If nobody opens the app for a few days, overdue penalties from that gap all get applied the next time someone does.
 - "Randomly assign" avoids picking whoever did that duty last period, as long as there's at least one other person available to take it.
 - Anyone in the group can check off anyone else's duty as done, mark a penalty, etc. — same trust model as the rest of the app (see "Security model" above).
+
+## Notes on UPI payments
+
+- Each person adds their own UPI ID (e.g. `yourname@okhdfcbank`) from the Dashboard tab — nobody else can set it for them, since only they know it.
+- The "Settle up" section uses a debt-simplification algorithm: instead of 6 people paying each other small amounts in every direction, it works out the smallest number of payments that clears every balance to zero.
+- Tapping "Pay via UPI" opens `upi://pay?...` — this only works on a phone with a UPI app installed (GPay, PhonePe, Paytm, etc.), and only from that phone's own browser. It won't do anything useful on a laptop; use the QR code there instead, or just note the amount.
+- This app never handles money directly — it only builds a pre-filled UPI link. The actual payment happens entirely inside the person's own UPI app.
+
+## Notes on the activity log
+
+Every expense add/edit/delete, duty creation/assignment/checkbox toggle, and system-applied penalty gets a one-line log entry with who did it (or "System" for automatic penalties) and when. It's meant to resolve disputes, not as a full audit trail — it doesn't capture every field of every change, just enough to answer "who did this."

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { logAudit } from "@/lib/audit";
 
 /**
  * Finds every duty assignment whose period has ended, was never marked done,
@@ -34,4 +35,13 @@ export async function checkOverdueDuties(groupId: string) {
       }),
     ])
   );
+
+  for (const a of overdue) {
+    logAudit({
+      groupId,
+      actorId: null,
+      action: "AUTO_PENALTY",
+      summary: `System applied ₹${a.duty.penaltyAmount} penalty to ${a.member.name} for missing "${a.duty.name}"`,
+    });
+  }
 }

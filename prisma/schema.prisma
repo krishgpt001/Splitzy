@@ -8,14 +8,15 @@ datasource db {
 }
 
 model Group {
-  id        String    @id @default(cuid())
+  id        String     @id @default(cuid())
   name      String
-  code      String    @unique
-  createdAt DateTime  @default(now())
+  code      String     @unique
+  createdAt DateTime   @default(now())
   members   Member[]
   expenses  Expense[]
   duties    Duty[]
   penalties Penalty[]
+  auditLogs AuditLog[]
 }
 
 model Member {
@@ -23,6 +24,7 @@ model Member {
   name      String
   groupId   String
   group     Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  upiId     String?
   createdAt DateTime       @default(now())
 
   expensesPaid       Expense[]           @relation("PaidBy")
@@ -30,6 +32,7 @@ model Member {
   pushSubscriptions  PushSubscription[]
   dutyAssignments    DutyAssignment[]
   penalties          Penalty[]           @relation("Defaulter")
+  auditLogs          AuditLog[]
 
   @@unique([groupId, name])
 }
@@ -114,4 +117,17 @@ model Penalty {
   amount      Float
   reason      String
   createdAt   DateTime @default(now())
+}
+
+// A human-readable trail of who changed what. actorId is nullable so
+// system-generated entries (like auto-applied penalties) can still be logged.
+model AuditLog {
+  id        String   @id @default(cuid())
+  groupId   String
+  group     Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     Member?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  summary   String
+  createdAt DateTime @default(now())
 }

@@ -38,7 +38,7 @@ export default function ExpenseManager({
 
   async function handleUpdate(values: ExpenseFormValues) {
     if (!editing) return;
-    await api.updateExpense(group.code, editing.id, values);
+    await api.updateExpense(group.code, editing.id, { ...values, actorId: currentMemberId });
     setEditing(null);
     await onChanged();
   }
@@ -46,7 +46,7 @@ export default function ExpenseManager({
   async function handleDelete(id: string) {
     setError(null);
     try {
-      await api.deleteExpense(group.code, id);
+      await api.deleteExpense(group.code, id, currentMemberId);
       setDeletingId(null);
       await onChanged();
     } catch (err) {

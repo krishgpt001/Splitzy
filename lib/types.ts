@@ -1,6 +1,7 @@
 export type MemberDTO = {
   id: string;
   name: string;
+  upiId: string | null;
 };
 
 export type ExpenseSplitDTO = {

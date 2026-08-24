@@ -46,14 +46,18 @@ export const api = {
       body: JSON.stringify(payload),
     }).then(handle),
 
-  deleteExpense: (code: string, id: string) =>
-    fetch(`/api/groups/${code}/expenses/${id}`, { method: "DELETE" }).then(handle),
+  deleteExpense: (code: string, id: string, actorId: string) =>
+    fetch(`/api/groups/${code}/expenses/${id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ actorId }),
+    }).then(handle),
 
   getDuties: (code: string) => fetch(`/api/groups/${code}/duties`).then(handle),
 
   createDuty: (
     code: string,
-    payload: { name: string; frequency: "DAILY" | "WEEKLY"; peopleCount: number; penaltyAmount: number }
+    payload: { name: string; frequency: "DAILY" | "WEEKLY"; peopleCount: number; penaltyAmount: number; actorId: string }
   ) =>
     fetch(`/api/groups/${code}/duties`, {
       method: "POST",
@@ -68,10 +72,25 @@ export const api = {
       body: JSON.stringify({ mode, memberId }),
     }).then(handle),
 
-  toggleDutyAssignment: (code: string, dutyId: string, assignmentId: string, done: boolean) =>
+  toggleDutyAssignment: (
+    code: string,
+    dutyId: string,
+    assignmentId: string,
+    done: boolean,
+    actorId: string
+  ) =>
     fetch(`/api/groups/${code}/duties/${dutyId}/assignments/${assignmentId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ done }),
+      body: JSON.stringify({ done, actorId }),
     }).then(handle),
+
+  setUpiId: (code: string, memberId: string, upiId: string) =>
+    fetch(`/api/groups/${code}/members/${memberId}/upi`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ upiId }),
+    }).then(handle),
+
+  getAuditLog: (code: string) => fetch(`/api/groups/${code}/audit`).then(handle),
 };
